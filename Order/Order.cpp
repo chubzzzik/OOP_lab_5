@@ -5,6 +5,10 @@
 #include<stdexcept>
 #include<iostream>
 #include<memory>
+#include<chrono>
+#include<ctime>
+#include<iomanip>
+#include<sstream>
 
 int Order::nextId_ = 1;
 
@@ -12,7 +16,22 @@ Order::Order(const std::string& customer, const OrderStatus& status, const std::
     id_(nextId_),customer_(customer),status_(status),totalDiscount_(0),isDeliveryFree_(false),
     region_(reg),totalPrice_(0){
     nextId_ += 1;
+
+    const auto now = std::chrono::system_clock::now();
+    const std::time_t time = std::chrono::system_clock::to_time_t(now);
+    std::ostringstream timestamp;
+    timestamp << std::put_time(std::localtime(&time), "%Y-%m-%dT%H:%M:%S");
+    createdAt_ = timestamp.str();
 }
+
+Order::Order(int id, const std::string& customer, const OrderStatus& status,
+    const std::string& reg, const std::string& createdAt):
+    id_(id),customer_(customer),createdAt_(createdAt),status_(status),totalDiscount_(0),
+    isDeliveryFree_(false),region_(reg),totalPrice_(0){
+        if(id_ >= nextId_){
+            nextId_ = id_ + 1;
+        }
+    }
 
 void Order::addItem(const std::shared_ptr<Product>& item, int quantity){
     if(item == nullptr){
@@ -124,6 +143,10 @@ const std::string& Order::getCustomer() const{
     return customer_;
 }
 
+const std::string& Order::getCreatedAt() const{
+    return createdAt_;
+}
+
 OrderStatus Order::getStatus() const{
     return status_;
 }
@@ -143,6 +166,10 @@ int Order::getItemQuantity(const std::shared_ptr<Product>& item) const{
 
     std::size_t index = static_cast<std::size_t>(std::distance(items_.begin(), it));
     return itemQuantities_[index];
+}
+
+const std::vector<std::shared_ptr<Discount>>& Order::getDiscounts() const{
+    return discounts_;
 }
 
 Order& operator+(Order& order, const Discount& discount){

@@ -13,6 +13,7 @@ class Delivery;
 class Product;
 class Command;
 class LoggingProxy;
+class ShopMemento;
 
 class ShopFacade{
     private:
@@ -54,4 +55,7 @@ class ShopFacade{
 
     void setLogger(const std::string&, const std::string& fileName = "");
     void setFormat(const std::string&);
+
+    ShopMemento createMemento();
+    void restore(const ShopMemento&);
 };

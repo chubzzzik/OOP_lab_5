@@ -11,6 +11,14 @@ Product::Product(const std::string& category, const std::string& name, const Pri
         id_ = nextId_++;
     }
 
+Product::Product(int id, const std::string& category, const std::string& name, const Price& price,
+    const Weight& weight, const Quantity& quantity):id_(id), category_(category), name_(name),
+    price_(price), weight_(weight), quantity_(quantity){
+        if(id_ >= nextId_){
+            nextId_ = id_ + 1;
+        }
+    }
+
 Product* Product::clone(){
     return new Product(*this);
 }

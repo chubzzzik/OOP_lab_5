@@ -185,3 +185,42 @@ void OrderManager::listOrders(){
     LogEvent event(LogLevel::INFO, ORDER, text.empty() ? "No orders" : text);
     logger_->log(event);
 }
+
+const std::unordered_map<int, std::shared_ptr<Order>>& OrderManager::getOrders() const{
+    return orders_;
+}
+
+void OrderManager::restoreOrders(const std::unordered_map<int, std::shared_ptr<Order>>& orders){
+    std::vector<std::string> restoredCustomers;
+    int restoredTurnover = 0;
+    int restoredActiveOrders = 0;
+
+    for(const auto& entry : orders){
+        if(entry.second == nullptr || entry.first != entry.second->getId()){
+            throw std::invalid_argument("Invalid restored order data");
+        }
+
+        const auto& order = entry.second;
+        const OrderStatus status = order->getStatus();
+        if(status == OrderStatus::Pending || status == OrderStatus::Paid ||
+            status == OrderStatus::Shipped){
+            restoredActiveOrders++;
+        }
+        if(status == OrderStatus::Paid || status == OrderStatus::Shipped ||
+            status == OrderStatus::Delivered){
+            restoredTurnover += order->getTotalPrice();
+        }
+
+        const std::string& customer = order->getCustomer();
+        if(std::find(restoredCustomers.begin(), restoredCustomers.end(), customer) ==
+            restoredCustomers.end()){
+            restoredCustomers.push_back(customer);
+        }
+        order->subscribe(this);
+    }
+
+    orders_ = orders;
+    customers_ = restoredCustomers;
+    turnover_ = restoredTurnover;
+    activeOrders_ = restoredActiveOrders;
+}

@@ -31,6 +31,8 @@ class OrderManager:public Observer{
     std::shared_ptr<Order> findById(int orderId) const;
     bool isProductReserved(int productId) const;
     void listOrders();
+    const std::unordered_map<int, std::shared_ptr<Order>>& getOrders() const;
+    void restoreOrders(const std::unordered_map<int, std::shared_ptr<Order>>& orders);
 
     OrderManager(const OrderManager&) = delete;
     OrderManager& operator=(const OrderManager&) = delete;

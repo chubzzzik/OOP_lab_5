@@ -7,6 +7,7 @@
 
 #include<stdexcept>
 #include<iostream>
+#include<unordered_map>
 
 ShopMediator::ShopMediator(std::shared_ptr<Warehouse> w, std::shared_ptr<OrderManager> o,
         std::shared_ptr<DeliveryService> d, std::shared_ptr<PaymentSystem> p):
@@ -113,4 +114,8 @@ void ShopMediator::onProductRemoved(int id){
 
 void ShopMediator::listOrders(){
     orderManager_->listOrders();
+}
+
+const std::unordered_map<int, std::shared_ptr<Order>>& ShopMediator::getOrders() const{
+    return orderManager_->getOrders();
 }

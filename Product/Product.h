@@ -14,9 +14,13 @@ class Product{
     Price price_;
     Weight weight_;
     Quantity quantity_;
+
+    friend class ShopFacade;
     
     public:
     Product(const std::string& category, const std::string& name, const Price& price,
+        const Weight& weight, const Quantity& quantity);
+    Product(int id, const std::string& category, const std::string& name, const Price& price,
         const Weight& weight, const Quantity& quantity);
     ~Product() = default;
     Product* clone();

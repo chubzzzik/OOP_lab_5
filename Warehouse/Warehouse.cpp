@@ -3,12 +3,14 @@
 #include"Attributes.h"
 #include"ILogger.h"
 #include"LogEvent.h"
+#include"ProductData.h"
 
 #include<memory>
 #include<unordered_map>
 #include<stdexcept>
 #include<iostream>
 #include<sstream>
+#include<vector>
 
 const std::string WAREHOUSE = "WAREHOUSE";
 
@@ -19,6 +21,15 @@ Warehouse::Warehouse(std::shared_ptr<ILogger> logger) : id_(nextId_), logger_(lo
         throw std::invalid_argument("This logger does not exist");
     }
     nextId_++;
+}
+
+Warehouse::Warehouse(int id, std::shared_ptr<ILogger> logger) : id_(id), logger_(logger){
+    if(logger == nullptr){
+        throw std::invalid_argument("This logger does not exist");
+    }
+    if(id_ >= nextId_){
+        nextId_ = id_ + 1;
+    }
 }
 
 int Warehouse::getId() const{
@@ -118,6 +129,10 @@ void Warehouse::listProducts(){
     std::cout << text << "\n";
     LogEvent event(LogLevel::INFO, WAREHOUSE, text);
     logger_->log(event);
+}
+
+const std::unordered_map<int, std::shared_ptr<Product>>& Warehouse::getProducts() const{
+    return products_;
 }
 
 std::ostream& operator<<(std::ostream& os, const Warehouse& warehouse){

@@ -3,6 +3,7 @@
 #include<memory>
 #include<string>
 #include<vector>
+#include<unordered_map>
 
 class Warehouse;
 class OrderManager;
@@ -10,6 +11,7 @@ class DeliveryService;
 class PaymentSystem;
 class Product;
 class Delivery;
+class Order;
 
 class ShopMediator{
     private:
@@ -30,6 +32,7 @@ class ShopMediator{
     void cancelOrder(int id);
     void getStatistics() const;
     void listOrders();
+    const std::unordered_map<int, std::shared_ptr<Order>>& getOrders() const;
 
     void onProductRemoved(int id);
 };
