@@ -56,6 +56,6 @@ class ShopFacade{
     void setLogger(const std::string&, const std::string& fileName = "");
     void setFormat(const std::string&);
 
-    ShopMemento createMemento();
+    ShopMemento createMemento() const;
     void restore(const ShopMemento&);
 };

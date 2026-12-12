@@ -167,7 +167,7 @@ void ShopFacade::setFormat(const std::string& input){
     logger_->setFormatterFromString(input);
 }
 
-ShopMemento ShopFacade::createMemento(){
+ShopMemento ShopFacade::createMemento() const{
     std::vector<ProductData> productData;
     for(auto t : warehouses_){
         for(auto k : t.second->getProducts()){

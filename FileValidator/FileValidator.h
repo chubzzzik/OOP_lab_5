@@ -6,9 +6,9 @@
 class FileValidator{
     public:
     static std::uint32_t calculateChecksum(const std::string& data);
-    static bool validateSignature();
-    static bool validateVersion();
-    static bool validateChecksum();
+    static bool validateSignature(const std::string& signature);
+    static bool validateVersion(const std::string& version);
+    static bool validateChecksum(const std::string& checksum, const std::string& jsonBody);
 };
 
 // Формат файла сохранения:
