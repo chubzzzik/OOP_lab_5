@@ -2,13 +2,15 @@
 
 #include<cstdint>
 #include<string>
+#include<iosfwd>
 
 class FileValidator{
     public:
     static std::uint32_t calculateChecksum(const std::string& data);
-    static bool validateSignature(const std::string& signature);
-    static bool validateVersion(const std::string& version);
-    static bool validateChecksum(const std::string& checksum, const std::string& jsonBody);
+    static bool validateSignature(std::istream& file);
+    static bool validateVersion(std::istream& file);
+    static bool validateChecksum(std::istream& file);
+    static bool validate(const std::string& filename);
 };
 
 // Формат файла сохранения:

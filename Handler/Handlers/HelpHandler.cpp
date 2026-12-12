@@ -33,6 +33,8 @@ bool HelpHandler::handle(const std::string& input){
         << "set_logger file <fileName>\n"
         << "set_logger null\n"
         << "set_format <text|json|csv>\n"
+        << "save <filename>\n"
+        << "load <filename>\n"
         << "help\n";
     return true;
 }

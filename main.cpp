@@ -19,6 +19,8 @@
 #include"ShowStatisticsHandler.h"
 #include"SetLoggerHandler.h"
 #include"SetFormatHandler.h"
+#include"SaveShopHandler.h"
+#include"LoadShopHandler.h"
 #include"HelpHandler.h"
 #include"LoggingProxy.h"
 #include"ConsoleLogger.h"
@@ -75,6 +77,8 @@ int main(){
     auto showStatisticsHandler = std::make_shared<ShowStatisticsHandler>(shopFacade);
     auto setLoggerHandler = std::make_shared<SetLoggerHandler>(shopFacade);
     auto setFormatHandler = std::make_shared<SetFormatHandler>(shopFacade);
+    auto saveShopHandler = std::make_shared<SaveShopHandler>(shopFacade);
+    auto loadShopHandler = std::make_shared<LoadShopHandler>(shopFacade);
     auto helpHandler = std::make_shared<HelpHandler>();
 
     addProductHandler->setNext(changePriceHandler)
@@ -90,6 +94,8 @@ int main(){
         ->setNext(showStatisticsHandler)
         ->setNext(setLoggerHandler)
         ->setNext(setFormatHandler)
+        ->setNext(saveShopHandler)
+        ->setNext(loadShopHandler)
         ->setNext(helpHandler);
 
     shopFacade->setInputHandler(addProductHandler);

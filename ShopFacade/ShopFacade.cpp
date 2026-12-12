@@ -24,6 +24,8 @@
 #include"CashDiscount.h"
 #include"FreeDeliveryDiscount.h"
 #include"ShopSettingsData.h"
+#include"ShopSaver.h"
+#include"ShopLoader.h"
 
 #include<memory>
 #include<string>
@@ -165,6 +167,17 @@ void ShopFacade::setLogger(const std::string& input, const std::string& fileName
 
 void ShopFacade::setFormat(const std::string& input){
     logger_->setFormatterFromString(input);
+}
+
+void ShopFacade::saveShop(const std::string& filename){
+    ShopSaver saver;
+    saver.save(*this, filename);
+}
+
+void ShopFacade::loadShop(const std::string& filename){
+    ShopLoader loader;
+    ShopMemento memento = loader.load(filename);
+    restore(memento);
 }
 
 ShopMemento ShopFacade::createMemento() const{

@@ -4,6 +4,8 @@
 #include<cstdint>
 #include<cctype>
 #include<stdexcept>
+#include<fstream>
+#include<sstream>
 
 std::uint32_t FileValidator::calculateChecksum(const std::string& data){
     std::uint32_t crc = 0xFFFFFFFFu;
@@ -24,11 +26,17 @@ std::uint32_t FileValidator::calculateChecksum(const std::string& data){
     return crc ^ 0xFFFFFFFFu;
 }
 
-bool FileValidator::validateSignature(const std::string& signature){
-    return signature == "SHOP_SAVE_V1";
+bool FileValidator::validateSignature(std::istream& file){
+    std::string signature;
+    return static_cast<bool>(std::getline(file, signature)) && signature == "SHOP_SAVE_V1";
 }
 
-bool FileValidator::validateVersion(const std::string& version){
+bool FileValidator::validateVersion(std::istream& file){
+    std::string version;
+    if(!std::getline(file, version)){
+        return false;
+    }
+
     try{
         std::size_t parsedCharacters = 0;
         const int value = std::stoi(version, &parsedCharacters);
@@ -39,8 +47,9 @@ bool FileValidator::validateVersion(const std::string& version){
     }
 }
 
-bool FileValidator::validateChecksum(const std::string& checksum, const std::string& jsonBody){
-    if(checksum.size() != 8){
+bool FileValidator::validateChecksum(std::istream& file){
+    std::string checksum;
+    if(!std::getline(file, checksum) || checksum.size() != 8){
         return false;
     }
 
@@ -48,6 +57,17 @@ bool FileValidator::validateChecksum(const std::string& checksum, const std::str
         if(std::isxdigit(character) == 0){
             return false;
         }
+    }
+
+    std::ostringstream jsonStream;
+    jsonStream << file.rdbuf();
+    if(file.bad()){
+        return false;
+    }
+
+    const std::string jsonBody = jsonStream.str();
+    if(jsonBody.empty()){
+        return false;
     }
 
     try{
@@ -61,4 +81,15 @@ bool FileValidator::validateChecksum(const std::string& checksum, const std::str
     catch(const std::exception&){
         return false;
     }
+}
+
+bool FileValidator::validate(const std::string& filename){
+    std::ifstream file(filename, std::ios::binary);
+    if(!file.is_open()){
+        return false;
+    }
+
+    return validateSignature(file) &&
+           validateVersion(file) &&
+           validateChecksum(file);
 }
