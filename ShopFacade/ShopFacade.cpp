@@ -109,6 +109,26 @@ void ShopFacade::getStatistics(){
     mediator_->getStatistics();
 }
 
+void ShopFacade::activateDiscount(const std::string& discountType, int value){
+    if(discountType != "percent" || value != 10){
+        throw std::invalid_argument("Only percent 10 discount is supported");
+    }
+
+    std::shared_ptr<Order> latestOrder;
+    for(const auto& entry : mediator_->getOrders()){
+        const auto& order = entry.second;
+        if((order->getStatus() == OrderStatus::Pending || order->getStatus() == OrderStatus::Paid) &&
+            (latestOrder == nullptr || order->getId() > latestOrder->getId())){
+            latestOrder = order;
+        }
+    }
+
+    if(latestOrder == nullptr){
+        throw std::logic_error("There is no active order");
+    }
+    latestOrder->applyDiscount(std::make_shared<PercentDiscount>());
+}
+
 void ShopFacade::executeCommand(std::shared_ptr<Command> command){
     if(command == nullptr){
         throw std::invalid_argument("This Command does not exist");
@@ -172,12 +192,14 @@ void ShopFacade::setFormat(const std::string& input){
 void ShopFacade::saveShop(const std::string& filename){
     ShopSaver saver;
     saver.save(*this, filename);
+    logger_->log(LogEvent(LogLevel::INFO, "SAVE", "Shop saved to " + filename));
 }
 
 void ShopFacade::loadShop(const std::string& filename){
     ShopLoader loader;
     ShopMemento memento = loader.load(filename);
     restore(memento);
+    logger_->log(LogEvent(LogLevel::INFO, "LOAD", "Shop loaded from " + filename));
 }
 
 ShopMemento ShopFacade::createMemento() const{

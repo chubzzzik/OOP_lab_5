@@ -21,11 +21,14 @@
 #include"SetFormatHandler.h"
 #include"SaveShopHandler.h"
 #include"LoadShopHandler.h"
+#include"ActivateDiscountHandler.h"
 #include"HelpHandler.h"
 #include"LoggingProxy.h"
 #include"ConsoleLogger.h"
 
 #include<cstdlib>
+#include<fstream>
+#include<sstream>
 #include<initializer_list>
 #include<iostream>
 #include<memory>
@@ -45,6 +48,30 @@ void runScenario(const std::shared_ptr<ShopFacade>& facade, const std::string& t
             // ошибка уже в логере через processInput
         }
     }
+}
+
+void corruptSaveFile(const std::string& filename){
+    std::ifstream input(filename, std::ios::binary);
+    if(!input.is_open()){
+        throw std::runtime_error("Cannot open save file for corruption");
+    }
+
+    std::ostringstream contentStream;
+    contentStream << input.rdbuf();
+    std::string content = contentStream.str();
+    input.close();
+
+    const std::size_t jsonPosition = content.find('{');
+    if(jsonPosition == std::string::npos){
+        throw std::runtime_error("Save file has no JSON body");
+    }
+    content[jsonPosition] = '[';
+
+    std::ofstream output(filename, std::ios::binary | std::ios::trunc);
+    if(!output.is_open()){
+        throw std::runtime_error("Cannot rewrite corrupted save file");
+    }
+    output << content;
 }
 
 int main(){
@@ -79,6 +106,7 @@ int main(){
     auto setFormatHandler = std::make_shared<SetFormatHandler>(shopFacade);
     auto saveShopHandler = std::make_shared<SaveShopHandler>(shopFacade);
     auto loadShopHandler = std::make_shared<LoadShopHandler>(shopFacade);
+    auto activateDiscountHandler = std::make_shared<ActivateDiscountHandler>(shopFacade);
     auto helpHandler = std::make_shared<HelpHandler>();
 
     addProductHandler->setNext(changePriceHandler)
@@ -96,24 +124,39 @@ int main(){
         ->setNext(setFormatHandler)
         ->setNext(saveShopHandler)
         ->setNext(loadShopHandler)
+        ->setNext(activateDiscountHandler)
         ->setNext(helpHandler);
 
     shopFacade->setInputHandler(addProductHandler);
 
-    runScenario(shopFacade, "Сценарий 1: ", {
-        
+    runScenario(shopFacade, "Сценарий 1: сохранение текущего состояния", {
+        "add product Smartphone \"iPhone 15\" 100000 0.2 5",
+        "create order \"Иван\" 1 courier Russia",
+        "save shop1.sav"
     });
 
-    runScenario(shopFacade, "Сценарий 2: ", {
-        
+    runScenario(shopFacade, "Сценарий 2: загрузка сохранённого состояния", {
+        "load shop1.sav",
+        "show products",
+        "show orders"
     });
 
-    runScenario(shopFacade, "Сценарий 3: ", {
-        
+    corruptSaveFile("shop1.sav");
+    runScenario(shopFacade, "Сценарий 3: загрузка повреждённого файла", {
+        "load shop1.sav"
     });
 
-    runScenario(shopFacade, "Сценарий 4: ", {
-        
+    runScenario(shopFacade, "Сценарий 4: сохранение и продолжение без перезапуска", {
+        "save mid.sav",
+        "change price 1 90000",
+        "load mid.sav"
+    });
+
+    runScenario(shopFacade, "Сценарий 5: сохранение и восстановление активных скидок", {
+        "activate discount percent 10",
+        "save promo.sav",
+        "load promo.sav",
+        "show statistics"
     });
 
     std::cout << std::flush;

@@ -35,6 +35,7 @@ bool HelpHandler::handle(const std::string& input){
         << "set_format <text|json|csv>\n"
         << "save <filename>\n"
         << "load <filename>\n"
+        << "activate discount percent 10\n"
         << "help\n";
     return true;
 }

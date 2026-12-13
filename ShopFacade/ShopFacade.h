@@ -43,6 +43,7 @@ class ShopFacade{
     void shipOrder(int orderId);
     void listOrders();
     void getStatistics();
+    void activateDiscount(const std::string& discountType, int value);
 
     void executeCommand(std::shared_ptr<Command> command);
     void processInput(const std::string& input);
